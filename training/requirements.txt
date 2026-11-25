@@ -1,0 +1,7 @@
+torch
+torchvision
+onnx
+onnxscript
+numpy
+matplotlib
+scikit-learn
