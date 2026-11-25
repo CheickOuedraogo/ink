@@ -5,7 +5,7 @@ import torch
 from torch import nn
 from torchvision import datasets, transforms
 
-EPOCHS = 3
+EPOCHS = 12
 BATCH_SIZE = 64
 # Le fichier ONNX va directement dans le site web
 OUTPUT = Path(__file__).parent.parent / "web" / "public" / "model.onnx"
@@ -17,22 +17,41 @@ class Net(nn.Module):
     def __init__(self):
         super().__init__()
         self.features = nn.Sequential(
-            nn.Conv2d(1, 16, 3), nn.ReLU(), nn.MaxPool2d(2),   # -> 16x13x13
-            nn.Conv2d(16, 32, 3), nn.ReLU(), nn.MaxPool2d(2),  # -> 32x5x5
+            nn.Conv2d(1, 32, 3), nn.ReLU(), nn.MaxPool2d(2),   # -> 32x13x13
+            nn.Conv2d(32, 64, 3), nn.ReLU(), nn.MaxPool2d(2),  # -> 64x5x5
         )
-        self.classifier = nn.Sequential(nn.Flatten(), nn.Linear(32 * 5 * 5, 10))
+        self.classifier = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64 * 5 * 5, 128), nn.ReLU(),
+            nn.Dropout(0.3),  # evite d'apprendre par coeur
+            nn.Linear(128, 10),
+        )
 
     def forward(self, x):
         return self.classifier(self.features(x))
 
 
+def maybe_thicken(img):
+    """Une fois sur deux, epaissit le trait (le pinceau du site est plus gros)."""
+    if torch.rand(1).item() < 0.5:
+        img = torch.nn.functional.max_pool2d(img, 3, stride=1, padding=1)
+    return img
+
+
 def load_data():
     # ToTensor met les pixels entre 0 et 1 (pas d'autre normalisation,
     # comme ca le navigateur n'a qu'a diviser par 255)
-    tf = transforms.ToTensor()
+    to_tensor = transforms.ToTensor()
+    # Entrainement : on deforme un peu les images (rotation, decalage, zoom,
+    # inclinaison) pour que le modele reconnaisse aussi les dessins "a la main"
+    train_tf = transforms.Compose([
+        transforms.RandomAffine(degrees=15, translate=(0.1, 0.1), scale=(0.8, 1.1), shear=10),
+        to_tensor,
+        transforms.Lambda(maybe_thicken),
+    ])
     folder = Path(__file__).parent / "data"
-    train = datasets.MNIST(folder, train=True, download=True, transform=tf)
-    test = datasets.MNIST(folder, train=False, download=True, transform=tf)
+    train = datasets.MNIST(folder, train=True, download=True, transform=train_tf)
+    test = datasets.MNIST(folder, train=False, download=True, transform=to_tensor)
     return (
         torch.utils.data.DataLoader(train, batch_size=BATCH_SIZE, shuffle=True),
         torch.utils.data.DataLoader(test, batch_size=1000),
