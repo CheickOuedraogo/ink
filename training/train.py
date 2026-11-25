@@ -1,14 +1,17 @@
 """Entraine un petit CNN sur MNIST puis exporte le modele en ONNX."""
+import argparse
 from pathlib import Path
 
 import torch
 from torch import nn
+from PIL import Image
 from torchvision import datasets, transforms
 
-EPOCHS = 12
-BATCH_SIZE = 64
-# Le fichier ONNX va directement dans le site web
-OUTPUT = Path(__file__).parent.parent / "web" / "public" / "model.onnx"
+BATCH_SIZE = 128
+# Par defaut, le fichier ONNX va directement dans le site web
+DEFAULT_OUTPUT = Path(__file__).parent.parent / "web" / "public" / "model.onnx"
+# GPU si disponible (Colab), sinon processeur
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 class Net(nn.Module):
@@ -38,23 +41,34 @@ def maybe_thicken(img):
     return img
 
 
-def load_data():
+def load_data(dataset):
     # ToTensor met les pixels entre 0 et 1 (pas d'autre normalisation,
     # comme ca le navigateur n'a qu'a diviser par 255)
     to_tensor = transforms.ToTensor()
     # Entrainement : on deforme un peu les images (rotation, decalage, zoom,
     # inclinaison) pour que le modele reconnaisse aussi les dessins "a la main"
-    train_tf = transforms.Compose([
+    steps = []
+    if dataset == "emnist":
+        # Les images EMNIST sont couchees sur le cote : on les remet droites
+        steps.append(transforms.Lambda(lambda img: img.transpose(Image.Transpose.TRANSPOSE)))
+    train_tf = transforms.Compose(steps + [
         transforms.RandomAffine(degrees=15, translate=(0.1, 0.1), scale=(0.8, 1.1), shear=10),
         to_tensor,
         transforms.Lambda(maybe_thicken),
     ])
     folder = Path(__file__).parent / "data"
-    train = datasets.MNIST(folder, train=True, download=True, transform=train_tf)
-    test = datasets.MNIST(folder, train=False, download=True, transform=to_tensor)
+    test_tf = transforms.Compose(steps + [to_tensor])
+    if dataset == "emnist":
+        # EMNIST "digits" : 240 000 images d'entrainement (MNIST en a 60 000)
+        train = datasets.EMNIST(folder, split="digits", train=True, download=True, transform=train_tf)
+        test = datasets.EMNIST(folder, split="digits", train=False, download=True, transform=test_tf)
+    else:
+        train = datasets.MNIST(folder, train=True, download=True, transform=train_tf)
+        test = datasets.MNIST(folder, train=False, download=True, transform=test_tf)
+    # num_workers : plusieurs processus preparent les images pendant que le GPU calcule
     return (
-        torch.utils.data.DataLoader(train, batch_size=BATCH_SIZE, shuffle=True),
-        torch.utils.data.DataLoader(test, batch_size=1000),
+        torch.utils.data.DataLoader(train, batch_size=BATCH_SIZE, shuffle=True, num_workers=2),
+        torch.utils.data.DataLoader(test, batch_size=1000, num_workers=2),
     )
 
 
@@ -63,37 +77,46 @@ def accuracy(model, loader):
     good = 0
     with torch.no_grad():
         for x, y in loader:
+            x, y = x.to(DEVICE), y.to(DEVICE)
             good += (model(x).argmax(1) == y).sum().item()
     return good / len(loader.dataset)
 
 
 def main():
-    train_loader, test_loader = load_data()
-    model = Net()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--epochs", type=int, default=12)
+    parser.add_argument("--dataset", choices=["mnist", "emnist"], default="mnist")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    args = parser.parse_args()
+
+    print(f"appareil : {DEVICE}")
+    train_loader, test_loader = load_data(args.dataset)
+    model = Net().to(DEVICE)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
     loss_fn = nn.CrossEntropyLoss()
 
-    for epoch in range(1, EPOCHS + 1):
+    for epoch in range(1, args.epochs + 1):
         model.train()
         for x, y in train_loader:
+            x, y = x.to(DEVICE), y.to(DEVICE)
             optimizer.zero_grad()
             loss_fn(model(x), y).backward()
             optimizer.step()
         print(f"epoch {epoch}: test accuracy = {accuracy(model, test_loader):.4f}")
 
     # Export ONNX : batch variable, image 1x1x28x28
-    model.eval()
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    model = model.cpu().eval()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     torch.onnx.export(
         model,
         torch.zeros(1, 1, 28, 28),
-        OUTPUT,
+        args.output,
         input_names=["image"],
         output_names=["scores"],
         dynamic_axes={"image": {0: "batch"}, "scores": {0: "batch"}},
         dynamo=False,
     )
-    print(f"modele exporte : {OUTPUT}")
+    print(f"modele exporte : {args.output}")
 
 
 if __name__ == "__main__":

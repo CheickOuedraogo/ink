@@ -13,3 +13,13 @@ ink/
 ## Flux
 
 PyTorch (MNIST) → export ONNX → `web/public/model.onnx` → inférence dans le navigateur.
+
+## Entraîner
+
+```
+cd training
+python train.py                                  # MNIST, 12 epochs
+python train.py --epochs 40 --dataset emnist     # plus de données (GPU conseillé)
+```
+
+Le modèle est écrit dans `web/public/model.onnx` (ou `--output chemin.onnx`).
