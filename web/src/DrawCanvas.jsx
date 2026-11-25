@@ -4,7 +4,8 @@ import { clearCanvas } from './canvas.js'
 const SIZE = 280
 
 // Zone de dessin. Le parent recoit le canvas via `canvasRef`.
-export default function DrawCanvas({ canvasRef }) {
+// `onDraw` est appele a chaque trait (utile pour le mode live).
+export default function DrawCanvas({ canvasRef, onDraw }) {
   const drawing = useRef(false)
 
   // Au demarrage : pinceau blanc + fond noir
@@ -28,6 +29,7 @@ export default function DrawCanvas({ canvasRef }) {
     ctx.moveTo(x, y)
     ctx.lineTo(x, y) // un simple clic fait un point
     ctx.stroke()
+    onDraw?.()
   }
 
   function move(e) {
@@ -36,6 +38,7 @@ export default function DrawCanvas({ canvasRef }) {
     const [x, y] = pos(e)
     ctx.lineTo(x, y)
     ctx.stroke()
+    onDraw?.()
   }
 
   function stop() {

@@ -65,3 +65,6 @@ button.secondary { background: var(--panel); color: var(--text); }
   border: 1px solid var(--panel);
   margin-top: 8px;
 }
+
+.live { display: block; color: var(--muted); cursor: pointer; }
+.live input { margin-right: 6px; accent-color: var(--accent); }
