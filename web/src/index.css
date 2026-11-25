@@ -68,3 +68,19 @@ button.secondary { background: var(--panel); color: var(--text); }
 
 .live { display: block; color: var(--muted); cursor: pointer; }
 .live input { margin-right: 6px; accent-color: var(--accent); }
+
+/* Mode defi */
+.challenge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+.challenge .target {
+  font-size: 2.5rem;
+  color: var(--accent);
+}
+.challenge .score {
+  margin-left: auto;
+  color: var(--muted);
+}
