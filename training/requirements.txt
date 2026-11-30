@@ -2,6 +2,7 @@ torch
 torchvision
 onnx
 onnxscript
+onnxruntime
 numpy
 matplotlib
 scikit-learn

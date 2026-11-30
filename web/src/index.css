@@ -66,21 +66,11 @@ button.secondary { background: var(--panel); color: var(--text); }
   margin-top: 8px;
 }
 
-.live { display: block; color: var(--muted); cursor: pointer; }
-.live input { margin-right: 6px; accent-color: var(--accent); }
-
-/* Mode defi */
-.challenge {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0.75rem 0;
-}
-.challenge .target {
-  font-size: 2.5rem;
-  color: var(--accent);
-}
-.challenge .score {
-  margin-left: auto;
-  color: var(--muted);
-}
+/* Neural view */
+.neural { margin-top: 24px; text-align: left; }
+.neural h3 { margin: 0 0 4px; text-align: center; letter-spacing: 1px; }
+.nv-intro { color: var(--muted); font-size: 0.85rem; text-align: center; margin: 0 0 12px; }
+.nv-layer { margin: 0 0 14px; }
+.nv-layer figcaption { color: var(--text); font-size: 0.85rem; margin-bottom: 4px; }
+.nv-layer figcaption span { color: var(--muted); }
+.nv-maps { width: 100%; image-rendering: pixelated; border-radius: 6px; }

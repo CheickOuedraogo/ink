@@ -17,10 +17,18 @@ function softmax(scores) {
   return exps.map((e) => e / sum)
 }
 
-// pixels : Float32Array de 784 valeurs (0 a 1). Renvoie 10 probabilites.
+// pixels : Float32Array de 784 valeurs (0 a 1).
+// Renvoie les 10 probabilites + les activations des couches (pour la Neural view).
 export async function predict(pixels) {
   const session = await getSession()
   const input = new ort.Tensor('float32', pixels, [1, 1, 28, 28])
-  const output = await session.run({ image: input })
-  return softmax(output.scores.data)
+  const out = await session.run({ image: input })
+  return {
+    probs: softmax(out.scores.data),
+    layers: {
+      act1: out.act1.data, // 32 cartes de 13x13
+      act2: out.act2.data, // 64 cartes de 5x5
+      hidden: out.hidden.data, // 128 neurones
+    },
+  }
 }
