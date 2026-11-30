@@ -2,6 +2,10 @@
 
 Dessine un chiffre (0-9), un réseau de neurones le reconnaît en direct dans ton navigateur, et la **Neural view** montre ce qui se passe à l'intérieur du réseau.
 
+<p align="center">
+  <img src="docs/demo.gif" alt="Démo : les chiffres 3, 7 et 2 dessinés puis reconnus en direct, avec la Neural view" width="320">
+</p>
+
 Aucun serveur : le modèle (~900 Ko) tourne côté client avec ONNX Runtime Web.
 
 ## Structure
@@ -10,7 +14,7 @@ Aucun serveur : le modèle (~900 Ko) tourne côté client avec ONNX Runtime Web.
 ink/
 ├── training/   # Python + PyTorch : entraîne, exporte en ONNX, évalue
 ├── web/        # React + ONNX Runtime Web : le site
-└── docs/       # images générées par training/evaluate.py
+└── docs/       # démo et images de training/evaluate.py
 ```
 
 ## Lancer
