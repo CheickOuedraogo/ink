@@ -7,6 +7,8 @@ from torch import nn
 from PIL import Image
 from torchvision import datasets, transforms
 
+from expose_activations import expose
+
 BATCH_SIZE = 128
 # Par defaut, le fichier ONNX va directement dans le site web
 DEFAULT_OUTPUT = Path(__file__).parent.parent / "web" / "public" / "model.onnx"
@@ -116,6 +118,7 @@ def main():
         dynamic_axes={"image": {0: "batch"}, "scores": {0: "batch"}},
         dynamo=False,
     )
+    expose(args.output)  # ajoute les sorties pour la Neural view
     print(f"modele exporte : {args.output}")
 
 
