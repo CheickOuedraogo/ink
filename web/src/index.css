@@ -1,0 +1,76 @@
+:root {
+  --bg: #0e0e11;
+  --panel: #1a1a20;
+  --text: #ececf1;
+  --muted: #8b8b99;
+  --accent: #7c5cff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+h1 { margin: 0; font-size: 2rem; letter-spacing: 2px; }
+.subtitle { color: var(--muted); margin: 4px 0 24px; }
+
+.canvas {
+  width: 280px;
+  max-width: 100%;
+  border: 2px solid var(--panel);
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: none; /* evite le scroll pendant qu'on dessine */
+}
+
+.buttons { display: flex; gap: 12px; justify-content: center; margin: 16px 0; }
+
+button {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+button.secondary { background: var(--panel); color: var(--text); }
+
+.result { font-size: 4rem; margin: 8px 0; }
+
+.probs { list-style: none; margin: 0; padding: 0; }
+.probs li { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--muted); }
+.digit { width: 1rem; }
+.bar { flex: 1; height: 10px; background: var(--panel); border-radius: 5px; overflow: hidden; }
+.fill { height: 100%; background: var(--muted); transition: width 0.2s; }
+.percent { width: 3.5rem; text-align: right; font-size: 0.85rem; }
+.probs li.best { color: var(--text); }
+.probs li.best .fill { background: var(--accent); }
+
+.preview {
+  width: 84px;
+  height: 84px;
+  image-rendering: pixelated; /* garde les gros pixels visibles */
+  border: 1px solid var(--panel);
+  margin-top: 8px;
+}
+
+/* Neural view */
+.neural { margin-top: 24px; text-align: left; }
+.neural h3 { margin: 0 0 4px; text-align: center; letter-spacing: 1px; }
+.nv-intro { color: var(--muted); font-size: 0.85rem; text-align: center; margin: 0 0 12px; }
+.nv-layer { margin: 0 0 14px; }
+.nv-layer figcaption { color: var(--text); font-size: 0.85rem; margin-bottom: 4px; }
+.nv-layer figcaption span { color: var(--muted); }
+.nv-maps { width: 100%; image-rendering: pixelated; border-radius: 6px; }
